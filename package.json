@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "echo 'lint: pas encore de linter configure' && exit 0"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.6.26",
