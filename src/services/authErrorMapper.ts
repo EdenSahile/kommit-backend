@@ -3,6 +3,47 @@ export type ApiError = {
   message: string
 }
 
-export function mapToApiError(_error: unknown): ApiError {
+function hasBody(
+  error: unknown,
+): error is { body: { code: string; message: string } } {
+  if (!(error instanceof Error)) return false
+  const e = error as unknown as Record<string, unknown>
+  if (typeof e.body !== 'object' || e.body === null) return false
+  const body = e.body as Record<string, unknown>
+  return typeof body.code === 'string'
+}
+
+function isP2002OnEmail(error: unknown): boolean {
+  if (!(error instanceof Error)) return false
+  const e = error as unknown as Record<string, unknown>
+  if (e.code !== 'P2002') return false
+  const meta = e.meta as Record<string, unknown> | undefined
+  return Array.isArray(meta?.target) && (meta!.target as string[]).includes('email')
+}
+
+const VALIDATION_CODES = new Set([
+  'INVALID_EMAIL',
+  'PASSWORD_TOO_SHORT',
+  'INVALID_PASSWORD',
+])
+
+export function mapToApiError(error: unknown): ApiError {
+  if (hasBody(error)) {
+    if (VALIDATION_CODES.has(error.body.code)) {
+      return { code: 'VALIDATION_ERROR', message: error.body.message }
+    }
+
+    if (error.body.code === 'INVALID_EMAIL_OR_PASSWORD') {
+      return { code: 'INVALID_CREDENTIALS', message: error.body.message }
+    }
+  }
+
+  if (isP2002OnEmail(error)) {
+    return {
+      code: 'EMAIL_ALREADY_EXISTS',
+      message: 'Cet email est déjà utilisé',
+    }
+  }
+
   return { code: 'INTERNAL_ERROR', message: 'Une erreur interne est survenue' }
 }
