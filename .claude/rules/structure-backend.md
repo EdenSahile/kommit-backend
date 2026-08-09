@@ -33,6 +33,22 @@ commitsRoutes.get('/', getCommits)
 
 **`services/`** — la logique métier, en fonctions qui prennent et rendent des données. **Un service ne reçoit jamais `req` ni `res`** et n'importe jamais Express : il doit rester appelable depuis un test ou un script sans serveur HTTP.
 
+Chaque service vit dans un **sous-dossier** qui porte le nom du fichier principal. Le fichier de prod et son fichier de test sont colocalisés dans ce sous-dossier :
+
+```
+services/
+├── authService/
+│   ├── authService.ts
+│   └── authService.test.ts
+├── authErrorMapper/
+│   ├── authErrorMapper.ts
+│   └── authErrorMapper.test.ts
+└── healthService/
+    └── healthService.ts
+```
+
+Ne pas laisser un fichier de service directement à la racine de `services/` — toujours créer le sous-dossier, même s'il n'y a pas encore de test.
+
 ## Nommage des fichiers
 
 **camelCase** partout, sans point ni tiret : `rootController.ts`, `errorHandler.ts`, `commitsRoutes.ts`, `commitsService.ts`.

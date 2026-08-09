@@ -1,10 +1,10 @@
 import type { Request as ExpressReq, Response as ExpressRes } from 'express'
 import { auth } from '../config/auth.js'
-import { normalizeEmail, signupBodySchema } from '../services/authService.js'
+import { normalizeEmail, signupBodySchema } from '../services/authService/authService.js'
 import {
   mapToApiError,
   httpStatusForApiError,
-} from '../services/authErrorMapper.js'
+} from '../services/authErrorMapper/authErrorMapper.js'
 
 export async function betterAuthHandler(req: ExpressReq, res: ExpressRes) {
   const rawBody = await readRawBody(req)
