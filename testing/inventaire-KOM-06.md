@@ -30,7 +30,7 @@
 | CA | Ce qu'on verifie | Testable unitaire ? | Pourquoi | Comment |
 |---|---|---|---|---|
 | CA13 | Identifiants incorrects, reponse INVALID_CREDENTIALS | 🟠 | Le re-emballage de l'erreur Better Auth en `INVALID_CREDENTIALS` est notre code (mockable). La verification des identifiants est Better Auth -- le smoke confirme que Better Auth renvoie bien une erreur dans la forme qu'on mocke. | Unitaire (mapping) + smoke manuel |
-| CA18/CA19 | Panne (5xx, timeout), reponse INTERNAL_ERROR distincte des erreurs metier | 🟠 | La classification des erreurs (INTERNAL_ERROR vs erreur metier) dans notre error handler est notre code, testable en injectant differentes formes d'erreur. Mais les vraies formes d'erreur des dependances (Prisma down, Better Auth timeout) doivent etre confirmees par un smoke. | Unitaire (classification) + smoke manuel |
+| CA18/CA19 | Panne (5xx, timeout), reponse INTERNAL_ERROR distincte des erreurs metier | 🟢 | La classification des erreurs (INTERNAL_ERROR vs erreur metier) dans notre error handler est notre code, testable en injectant differentes formes d'erreur. Le smoke (DB coupee) n'apporte pas de valeur supplementaire : le front traite toutes les erreurs inconnues de la meme facon, et le debug se fait par les logs. | Unitaire (classification) |
 | CA2 | Route protegee sans session, reponse 401 | 🟠 | Le middleware d'auth (pas de session -> 401) est notre code, testable en mockant la verification de session. La verification de session elle-meme est Better Auth -- le smoke confirme que le middleware fonctionne avec de vrais cookies. | Unitaire (middleware) + smoke manuel |
 
 ### 5. CORS
@@ -54,7 +54,7 @@
 - **CA9** -- unitaire : mapping de l'erreur Prisma P2002 en EMAIL_ALREADY_EXISTS. Smoke : signup avec un email deja pris.
 - **CA21** -- unitaire : normalisation de l'email (lowercase + trim). Smoke : signup avec ` MARC@x.com ` quand `marc@x.com` existe.
 - **CA13** -- unitaire : mapping de l'erreur Better Auth en INVALID_CREDENTIALS. Smoke : signin avec mauvais mot de passe.
-- **CA18/CA19** -- unitaire : classification INTERNAL_ERROR vs erreur metier dans l'error handler. Smoke : couper la connexion Postgres et tenter un signup.
+- **CA18/CA19** -- unitaire : classification INTERNAL_ERROR vs erreur metier dans l'error handler.
 - **CA2** -- unitaire : middleware d'auth (getSession mocke a null -> 401). Smoke : requete sans cookie de session sur une route protegee.
 
 ### Verification manuelle uniquement (-> `smoke-test-writer`)

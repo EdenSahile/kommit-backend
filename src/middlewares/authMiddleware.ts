@@ -15,5 +15,6 @@ export async function requireAuth(
     return
   }
 
+  res.locals.session = session
   next()
 }

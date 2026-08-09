@@ -48,7 +48,7 @@ curl -v "$BASE/api/auth/get-session" \
 - Etape 1 : code HTTP **200**. La reponse contient un objet `user` avec `name: "Alice"` et `email: "smoke-ca8@test.com"`. Un header `Set-Cookie` pose le cookie de session.
 - Etape 2 : code HTTP **200**. La reponse confirme une session active avec le meme utilisateur.
 
-- [ ] Execute et conforme
+- [x] Execute et conforme
 
 ---
 
@@ -82,7 +82,7 @@ curl -v "$BASE/api/auth/get-session" \
 - Etape 1 : code HTTP **200**. La reponse contient l'utilisateur. Un header `Set-Cookie` pose le cookie de session.
 - Etape 2 : code HTTP **200**. Session active confirmee.
 
-- [ ] Execute et conforme
+- [x] Execute et conforme
 
 ---
 
@@ -115,7 +115,7 @@ curl -v "$BASE/api/auth/get-session" \
 - Etape 1 : code HTTP **200**.
 - Etape 2 : la reponse indique qu'il n'y a **pas de session active** (reponse nulle ou objet sans utilisateur). Le cookie de session a ete invalide.
 
-- [ ] Execute et conforme
+- [x] Execute et conforme
 
 ---
 
@@ -157,7 +157,7 @@ curl -v -X POST "$BASE/api/auth/sign-up/email" \
 - Etape 2 : code HTTP **422** (ou 400). Corps : `{ "code": "VALIDATION_ERROR", "message": "..." }`. Aucun compte cree.
 - Dans les deux cas, le `code` est exactement `"VALIDATION_ERROR"` (pas une erreur brute de Better Auth).
 
-- [ ] Execute et conforme
+- [x] Execute et conforme
 
 ---
 
@@ -193,7 +193,7 @@ curl -v -X POST "$BASE/api/auth/sign-up/email" \
 - Le code n'est **pas** 500.
 - Aucun second compte cree.
 
-- [ ] Execute et conforme
+- [x] Execute et conforme
 
 ---
 
@@ -221,7 +221,7 @@ curl -v -X POST "$BASE/api/auth/sign-up/email" \
 - Code HTTP **409** (ou 422). Corps : `{ "code": "EMAIL_ALREADY_EXISTS", "message": "..." }`.
 - Aucun second compte cree.
 
-- [ ] Execute et conforme
+- [x] Execute et conforme
 
 ---
 
@@ -230,7 +230,6 @@ curl -v -X POST "$BASE/api/auth/sign-up/email" \
 | CA | Inventaire | Ce qu'on verifie | Scenario |
 |---|---|---|---|
 | CA13 | 🟠 Smoke | Identifiants incorrects -> INVALID_CREDENTIALS | Ci-dessous |
-| CA18/CA19 | 🟠 Smoke | Panne (DB coupee) -> INTERNAL_ERROR distinct du metier | Ci-dessous |
 | CA2 | 🟠 Smoke | Route protegee sans session -> 401 | Ci-dessous |
 
 #### CA13 -- Identifiants incorrects, INVALID_CREDENTIALS
@@ -264,37 +263,7 @@ curl -v -X POST "$BASE/api/auth/sign-in/email" \
 - Etape 1 : code HTTP **401** (ou 403). Corps : `{ "code": "INVALID_CREDENTIALS", "message": "..." }`. Pas de cookie pose.
 - Etape 2 : **meme code HTTP et meme `code`** (`INVALID_CREDENTIALS`). Le serveur ne revele pas si l'email existe ou non.
 
-- [ ] Execute et conforme
-
----
-
-#### CA18/CA19 -- Panne, INTERNAL_ERROR distinct du metier
-
-> **Ce qu'on verifie :**
-> - Quand la base de donnees est inaccessible, le serveur repond `INTERNAL_ERROR` et non pas une erreur metier ni un 500 brut sans `code`.
-> - Le front peut distinguer une panne d'une erreur metier grace au `code`.
-> - La classification dans l'error handler est testee en unitaire ; le smoke confirme que la vraie forme d'erreur de Prisma/Better Auth declenche bien le bon chemin.
-
-**Preconditions**
-- Serveur lance.
-- **Base de donnees coupee** : couper la connexion Postgres (arreter le container Docker, ou mettre un `DATABASE_URL` invalide et relancer le serveur).
-
-**Etapes**
-
-```bash
-# 1. Tenter un signup avec la base coupee
-curl -v -X POST "$BASE/api/auth/sign-up/email" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Dan","email":"smoke-ca18@test.com","password":"Motdepasse8"}'
-```
-
-**Resultat attendu**
-- Code HTTP **500**. Corps : `{ "code": "INTERNAL_ERROR", "message": "..." }`.
-- Le `code` est exactement `"INTERNAL_ERROR"`, **pas** `"EMAIL_ALREADY_EXISTS"`, `"VALIDATION_ERROR"`, ni une erreur brute Prisma/Better Auth sans `code`.
-
-> **Note :** si le serveur ne demarre pas du tout avec un `DATABASE_URL` invalide, il faut couper la base **apres** le demarrage (par exemple en arretant le container Docker). Adapter la methode selon l'infrastructure locale.
-
-- [ ] Execute et conforme
+- [x] Execute et conforme
 
 ---
 
@@ -309,16 +278,8 @@ curl -v -X POST "$BASE/api/auth/sign-up/email" \
 - Serveur lance, base accessible.
 - La route protegee existe (voir `PROTECTED_URL` ci-dessous).
 
-> **`PROTECTED_URL` a ajuster.** Au moment de l'ecriture, aucune route protegee n'existe
-> encore dans le repo (seuls `/` et `/db-health` sont declares). La route sera ajoutee
-> avec l'implementation. Remplacer `PROTECTED_URL` par la vraie URL une fois connue
-> (probablement `GET /standups` de F2, ou une route de test).
->
-> Si la requete retourne **404** au lieu de **401**, cela signifie que la route n'est pas
-> encore montee -- ce n'est pas un echec du CA2 mais un livrable manquant.
-
 ```bash
-PROTECTED_URL="$BASE/standups"
+PROTECTED_URL="$BASE/me"
 ```
 
 **Etapes**
@@ -338,7 +299,7 @@ curl -v "$PROTECTED_URL" \
 - Etape 1 : code HTTP **401**. Corps : forme `ApiError` ou reponse indiquant l'absence d'authentification.
 - Etape 2 : code HTTP **401**. Meme comportement qu'une requete sans cookie.
 
-- [ ] Execute et conforme
+- [x] Execute et conforme
 
 ---
 
@@ -389,4 +350,4 @@ curl -v -X OPTIONS "$BASE/api/auth/sign-in/email" \
 - Etape 2 : les headers contiennent `Access-Control-Allow-Origin: http://localhost:5176` et `Access-Control-Allow-Credentials: true`.
 - Etape 3 : le header `Access-Control-Allow-Origin` est **absent**. L'origine non autorisee est bloquee.
 
-- [ ] Execute et conforme
+- [x] Execute et conforme

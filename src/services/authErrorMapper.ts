@@ -25,6 +25,7 @@ const VALIDATION_CODES = new Set([
   'INVALID_EMAIL',
   'PASSWORD_TOO_SHORT',
   'INVALID_PASSWORD',
+  'VALIDATION_ERROR',
 ])
 
 export function mapToApiError(error: unknown): ApiError {
@@ -36,6 +37,13 @@ export function mapToApiError(error: unknown): ApiError {
     if (error.body.code === 'INVALID_EMAIL_OR_PASSWORD') {
       return { code: 'INVALID_CREDENTIALS', message: error.body.message }
     }
+
+    if (error.body.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
+      return {
+        code: 'EMAIL_ALREADY_EXISTS',
+        message: 'Cet email est déjà utilisé',
+      }
+    }
   }
 
   if (isP2002OnEmail(error)) {
@@ -46,4 +54,19 @@ export function mapToApiError(error: unknown): ApiError {
   }
 
   return { code: 'INTERNAL_ERROR', message: 'Une erreur interne est survenue' }
+}
+
+export function httpStatusForApiError(code: string): number {
+  switch (code) {
+    case 'VALIDATION_ERROR':
+      return 422
+    case 'EMAIL_ALREADY_EXISTS':
+      return 409
+    case 'INVALID_CREDENTIALS':
+      return 401
+    case 'UNAUTHORIZED':
+      return 401
+    default:
+      return 500
+  }
 }

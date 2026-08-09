@@ -33,6 +33,7 @@ function makeReqResNext() {
   const res = {
     status: vi.fn().mockReturnThis(),
     json: vi.fn().mockReturnThis(),
+    locals: {},
   } as unknown as Response
 
   const next = vi.fn() as unknown as NextFunction
