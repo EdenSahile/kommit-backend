@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from '@better-auth/prisma-adapter'
 import { prisma } from './prisma.js'
+import { allowedOrigins } from './origins.js'
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -9,4 +10,5 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  trustedOrigins: allowedOrigins,
 })

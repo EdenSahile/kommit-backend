@@ -1,5 +1,6 @@
 ---
 name: unit-test-writer
+color: red
 description: Écrit les tests UNITAIRES de la logique métier backend AVANT l'implémentation. Prend l'inventaire des tests du ticket (les CA 🟢 + la part unitaire des 🟠, produit par test-planner) + les règles métier du ticket/spec + le contrat d'API, et laisse sur le disque une suite de tests unitaires qui échouent, dépendances externes mockées (IA, base de données). Tourne en autonomie, sans interaction. Les CA 🔴 et le complément smoke des 🟠 relèvent de smoke-test-writer. Utiliser quand l'utilisateur dit "test-first", "écris les tests", "tests avant implémentation", "cahier des charges testable", "tests unitaires backend".
 tools: Read, Write, Edit, Glob, Grep, Bash, mcp__claude_ai_Notion__notion-fetch
 ---
