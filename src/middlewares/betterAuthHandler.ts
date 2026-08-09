@@ -1,6 +1,6 @@
 import type { Request as ExpressReq, Response as ExpressRes } from 'express'
 import { auth } from '../config/auth.js'
-import { normalizeEmail } from '../services/authService.js'
+import { normalizeEmail, signupBodySchema } from '../services/authService.js'
 import {
   mapToApiError,
   httpStatusForApiError,
@@ -10,10 +10,38 @@ export async function betterAuthHandler(req: ExpressReq, res: ExpressRes) {
   const rawBody = await readRawBody(req)
   const processedBody = normalizeBodyEmail(req.method ?? 'GET', rawBody)
 
+  if (isSignupRequest(req) && processedBody) {
+    const validationError = validateSignupBody(processedBody)
+    if (validationError) {
+      const status = httpStatusForApiError(validationError.code)
+      res.status(status).json(validationError)
+      return
+    }
+  }
+
   const webRequest = toWebRequest(req, processedBody)
   const webResponse = await auth.handler(webRequest)
 
   await writeResponse(webResponse, res)
+}
+
+function isSignupRequest(req: ExpressReq): boolean {
+  return req.method === 'POST' && req.originalUrl.includes('/sign-up/email')
+}
+
+function validateSignupBody(
+  rawBody: string,
+): { code: string; message: string } | null {
+  try {
+    const body = JSON.parse(rawBody)
+    const result = signupBodySchema.safeParse(body)
+    if (!result.success) {
+      return { code: 'VALIDATION_ERROR', message: 'Le prénom est requis' }
+    }
+  } catch {
+    return { code: 'VALIDATION_ERROR', message: 'Corps de requête invalide' }
+  }
+  return null
 }
 
 function readRawBody(req: ExpressReq): Promise<string> {
@@ -84,8 +112,15 @@ async function writeResponse(
         return
       }
     } catch {
-      /* not JSON — pass through */
+      /* not JSON — fall through to default error */
     }
+
+    copyHeaders(webResponse, res, true)
+    res.status(webResponse.status).json({
+      code: 'INTERNAL_ERROR',
+      message: 'Une erreur interne est survenue',
+    })
+    return
   }
 
   copyHeaders(webResponse, res, false)
