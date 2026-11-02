@@ -2,10 +2,11 @@
   "name": "kommit-backend",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@11.20.0",
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=.env src/index.ts",
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
