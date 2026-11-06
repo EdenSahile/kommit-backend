@@ -22,11 +22,20 @@ function isP2002OnEmail(error: unknown): boolean {
 }
 
 const VALIDATION_CODES = new Set([
-  'INVALID_EMAIL',
   'PASSWORD_TOO_SHORT',
   'INVALID_PASSWORD',
   'VALIDATION_ERROR',
 ])
+
+// Au signin, Better Auth valide le format de l'email AVANT de chercher en base et
+// lève INVALID_EMAIL. Le traiter comme une erreur de validation révélerait que
+// l'email n'existe pas : RM13 impose au contraire un message générique, qui ne dit
+// jamais lequel des 2 champs est faux. Les 2 codes sortent donc identiques.
+const CREDENTIALS_CODES = new Set(['INVALID_EMAIL', 'INVALID_EMAIL_OR_PASSWORD'])
+
+// Message écrit ici, et non relayé depuis Better Auth, qui répond en anglais
+// (« Invalid email », « Invalid email or password ») dans une interface française.
+const INVALID_CREDENTIALS_MESSAGE = 'Email ou mot de passe incorrect'
 
 export function mapToApiError(error: unknown): ApiError {
   if (hasBody(error)) {
@@ -34,8 +43,11 @@ export function mapToApiError(error: unknown): ApiError {
       return { code: 'VALIDATION_ERROR', message: error.body.message }
     }
 
-    if (error.body.code === 'INVALID_EMAIL_OR_PASSWORD') {
-      return { code: 'INVALID_CREDENTIALS', message: error.body.message }
+    if (CREDENTIALS_CODES.has(error.body.code)) {
+      return {
+        code: 'INVALID_CREDENTIALS',
+        message: INVALID_CREDENTIALS_MESSAGE,
+      }
     }
 
     if (error.body.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
