@@ -54,17 +54,21 @@ function makePrismaP2002Error(target: string[]) {
 // ─────────────────────────────────────────────────────
 
 describe('mapToApiError — CA10 : email ou mot de passe invalide', () => {
-  it('mappe INVALID_EMAIL Better Auth → VALIDATION_ERROR', () => {
+  it('mappe INVALID_EMAIL Better Auth → INVALID_CREDENTIALS (RM13)', () => {
+    // Au signin, Better Auth valide le format avant de chercher en base. Sortir
+    // ce cas en VALIDATION_ERROR révélerait que l'email n'existe pas ; RM13 veut
+    // un message générique, identique à celui d'un mot de passe faux.
     const baError = makeBetterAuthError('BAD_REQUEST', {
       message: 'Invalid email',
       code: 'INVALID_EMAIL',
     }, 400)
 
-    const result = mapToApiError(baError)
+    const apiErrorForMalformedEmail = mapToApiError(baError)
 
-    expect(result.code).toBe('VALIDATION_ERROR')
-    expect(result.message).toBeDefined()
-    expect(typeof result.message).toBe('string')
+    expect(apiErrorForMalformedEmail).toEqual({
+      code: 'INVALID_CREDENTIALS',
+      message: 'Email ou mot de passe incorrect',
+    })
   })
 
   it('mappe PASSWORD_TOO_SHORT Better Auth → VALIDATION_ERROR', () => {
@@ -125,11 +129,13 @@ describe('mapToApiError — CA13 : identifiants incorrects', () => {
       code: 'INVALID_EMAIL_OR_PASSWORD',
     }, 401)
 
-    const result = mapToApiError(baError)
+    const apiErrorForBadCredentials = mapToApiError(baError)
 
-    expect(result.code).toBe('INVALID_CREDENTIALS')
-    expect(result.message).toBeDefined()
-    expect(typeof result.message).toBe('string')
+    // Message écrit par le back, pas relayé : Better Auth répond en anglais.
+    expect(apiErrorForBadCredentials).toEqual({
+      code: 'INVALID_CREDENTIALS',
+      message: 'Email ou mot de passe incorrect',
+    })
   })
 })
 
