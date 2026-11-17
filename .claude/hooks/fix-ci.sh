@@ -10,7 +10,7 @@
 #    - si la CI est verte, s'arrête là ;
 #    - si la CI est rouge, passe à l'étape 3.
 # 3. Lancer la correction
-#    - si la CI est rouge, ouvre une fenêtre iTerm2 ;
+#    - si la CI est rouge, ouvre une fenêtre Terminal.app ;
 #    - y lance un /goal qui fait repasser la PR au vert ;
 #    - à la fin, le goal envoie son compte rendu à la session initiale.
 LOG="/tmp/fix-ci.log"
@@ -53,5 +53,5 @@ export IS_FIX_CI_SESSION=1
 unset CLAUDE_CODE_CHILD_SESSION
 claude --permission-mode bypassPermissions "/goal Consigne (worker) : actuellement, la CI de la PR #$n est rouge. Fais-la passer au vert. Tu as le droit de commit et push sur la branche de la PR, jamais sur dev. Tu ne merges pas la PR. Lance \\\`date\\\` au début et après chaque push. À la fin, que la CI soit verte ou que tu t'arrêtes, envoie avec SendMessage à la session $sock un compte rendu : pour chaque échec, la cause trouvée et la correction poussée. Preuve de fin (évaluateur) : le goal est atteint quand la sortie de \\\`gh pr checks $n\\\`, lancée après le dernier push, montre tous les checks en pass, et que le compte rendu a été envoyé avec SendMessage à $sock. Il s'arrête aussi après 3 tours sans vert, ou quand la sortie de \\\`date\\\` montre 15 minutes écoulées depuis le début."
 LAUNCH
-osascript -e 'tell application "iTerm"' -e 'activate' -e 'set w to (create window with default profile)' -e "tell current session of w to write text \"bash '$launcher'\"" -e 'end tell'
+osascript -e 'tell application "Terminal"' -e 'activate' -e "do script \"bash '$launcher'\"" -e 'end tell'
 echo "$(date '+%H:%M:%S') fenêtre ouverte"
