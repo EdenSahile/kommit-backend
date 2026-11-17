@@ -7,6 +7,7 @@ import { errorHandler } from './middlewares/errorHandler.js'
 
 export const app = express()
 
+app.set('trust proxy', true)
 app.use(corsHandler)
 app.all('/api/auth/*splat', betterAuthHandler)
 app.use(express.json())
