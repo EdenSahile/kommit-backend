@@ -11,4 +11,10 @@ export const auth = betterAuth({
     enabled: true,
   },
   trustedOrigins: allowedOrigins,
+  advanced: {
+    defaultCookieAttributes: {
+      sameSite: 'none',
+      secure: true,
+    },
+  },
 })
