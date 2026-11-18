@@ -2,6 +2,9 @@ import { betterAuth } from 'better-auth'
 import { prismaAdapter } from '@better-auth/prisma-adapter'
 import { prisma } from './prisma.js'
 import { allowedOrigins } from './origins.js'
+import { config } from './env.js'
+
+const isDev = config.NODE_ENV !== 'production'
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -11,6 +14,9 @@ export const auth = betterAuth({
     enabled: true,
   },
   trustedOrigins: allowedOrigins,
+  rateLimit: {
+    enabled: !isDev,
+  },
   advanced: {
     defaultCookieAttributes: {
       sameSite: 'none',
