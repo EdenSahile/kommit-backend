@@ -1,5 +1,4 @@
 import express from 'express'
-import * as Sentry from '@sentry/node'
 import { routes } from './routes/index.js'
 import { corsHandler } from './middlewares/corsHandler.js'
 import { betterAuthHandler } from './middlewares/betterAuthHandler.js'
@@ -14,5 +13,4 @@ app.all('/api/auth/*splat', betterAuthHandler)
 app.use(express.json())
 app.use(routes)
 app.use(notFoundHandler)
-Sentry.setupExpressErrorHandler(app)
 app.use(errorHandler)
