@@ -7,6 +7,8 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.url(),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   RATE_LIMIT_DISABLED: z.coerce.boolean().default(false),
+  SENTRY_DSN: z.url().optional(),
+  SENTRY_ENVIRONMENT: z.string().default('inconnu'),
   CORS_ORIGINS: z.string().optional(),
 })
 
