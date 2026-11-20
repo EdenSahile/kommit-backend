@@ -16,6 +16,7 @@
     "@better-auth/prisma-adapter": "^1.6.26",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
+    "@sentry/node": "^11.14.0",
     "better-auth": "^1.6.26",
     "cors": "^2.8.6",
     "express": "^5.2.1",
