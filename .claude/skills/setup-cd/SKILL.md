@@ -30,6 +30,16 @@ Le skill ne lâche pas l'utilisateur avant la fin du ticket.
 4. **Vérifier soi-même quand c'est possible** : ne pas se contenter du « oui » de l'utilisateur (ex. après la saisie des secrets, vérifier que le déploiement repart et que l'app répond).
 5. **Ne rendre la main qu'à la fin du ticket** : quand toutes les RM sont vérifiées, ou bloquées avec une raison claire.
 
+> ⚠️ **Si `TaskCreate` n'existe pas, ne pas chercher un outil de remplacement, il n'y en a pas.** Depuis Claude Code **2.1.233**, les outils de todo (`TaskCreate`, `TaskGet`, `TaskUpdate`, `TaskList`, et l'ancien `TodoWrite`) sont **coupés par défaut sur les modèles récents**. Ils sont toujours dans le binaire, simplement désactivés. Le message d'erreur est trompeur : il annonce « disabled for this session », ce qui laisse croire à un réglage de projet, alors qu'aucune config du repo n'est en cause.
+>
+> Le réglage, dans `~/.claude/settings.json` :
+>
+> ```json
+> { "env": { "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1" } }
+> ```
+>
+> Vérifié le 21/11/2026 sur Claude Code 2.1.330 : le réglage prend **immédiatement**, les outils apparaissent dans la session déjà ouverte, sans redémarrage. Tant qu'ils manquent, restituer le plan en prose seul et le dire, plutôt que de simuler un suivi de tâches qui n'existe pas.
+
 ## Étapes
 
 1. **Détecter le contexte.** Scripts `build` / `start` du `package.json`, version du `.nvmrc` (Render la lit). **Les variables d'environnement : lire `.env.example`**, qui donne le nom exact de chaque variable que le code lit. Ne jamais supposer un nom : il change d'un repo à l'autre. Vérifier aussi les variables exigées au build (ex. un `prisma.config.ts` qui fait `throw` si une variable manque).
