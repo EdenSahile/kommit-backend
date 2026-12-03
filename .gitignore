@@ -5,3 +5,13 @@ dist/
 
 # macOS
 .DS_Store
+
+# Notes d'infrastructure propres a la machine
+docs/infra-locale.md
+
+# Skills globaux lies par symlink vers ~/.claude, non portables
+.claude/skills/delete-sessions
+.claude/skills/handoff
+.claude/skills/notion
+.claude/skills/recap
+.claude/skills/recover-sessions
